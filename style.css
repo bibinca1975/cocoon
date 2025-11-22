@@ -1,0 +1,237 @@
+@font-face {
+   font-family: "BricolageGrotesque";
+   src: url("assets/fonts/BricolageGrotesque.ttf") format("truetype");
+   font-weight: 100 900;
+   /* supports full weight range for variable font */
+   font-stretch: 75% 125%;
+   /* width axis support */
+   font-style: normal;
+}
+
+/* Reset */
+* {
+   margin: 0;
+   padding: 0;
+   box-sizing: border-box;
+   font-family: "BricolageGrotesque";
+}
+
+html,
+body {
+   height: 100%;
+   width: 100%;
+}
+
+/* ============================
+   HEADER
+============================ */
+.header-container {
+   width: 100%;
+   padding: 20px 0;
+   display: flex;
+   justify-content: center;
+}
+
+.header-content {
+   width: 92%;
+   background: #EEEEEE;
+   border-radius: 40px;
+   padding: 18px 30px;
+   height: 62.72px;
+   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+}
+
+.logo {
+   font-size: 26px;
+   font-weight: 300;
+   font-family: ;
+}
+
+.header-icon img {
+   width: 42px;
+   height: 42px;
+   object-fit: contain;
+}
+
+
+/* ============================
+   HERO
+============================ */
+.hero {
+   width: 100%;
+   display: flex;
+   justify-content: center;
+   /* centers horizontally */
+   margin-top: 20px;
+}
+
+.hero-image {
+   width: 92%;
+   /* same scaling behavior as header/footer */
+   /* optional: scales when zooming out */
+   height: auto;
+   display: block;
+}
+
+
+
+/* ============================
+   ABOUT SECTION
+============================ */
+.about-section {
+   text-align: center;
+   padding: 60px 20px;
+   max-width: 850px;
+   margin: 0 auto;
+}
+
+.about-title {
+   font-size: 18px;
+   font-weight: 700;
+   margin-bottom: 35px;
+   color: #333;
+   letter-spacing: 1px;
+}
+
+.about-content p {
+   font-size: 16px;
+   color: #777373;
+   line-height: 1.8;
+   margin-bottom: 25px;
+   text-align: left;
+}
+
+.about-content {
+   text-align: left;
+}
+
+
+/* ============================
+ FOOTER NAV BAR — FLOATING
+============================ */
+.footer-nav-container {
+   position: fixed;
+   left: 50%;
+   bottom: 20px;
+   transform: translateX(-50%);
+   width: 92%;
+   z-index: 1000;
+}
+
+.footer-nav {
+   background: transparent;
+   background-color: #EEEEEE;
+   border-radius: 40px;
+   padding: 12px 25px;
+
+   display: grid;
+   grid-template-columns: 1fr 2fr 1fr;
+   align-items: center;
+   /* ← align grid items vertically */
+}
+
+.footer-nav> :nth-child(1) {
+   justify-self: start;
+}
+
+.footer-nav> :nth-child(2) {
+   justify-self: center;
+}
+
+.footer-nav> :nth-child(3) {
+   justify-self: end;
+}
+
+.footer-social {
+   display: flex;
+   gap: 18px;
+}
+
+.footer-social .icon img {
+   width: 20px;
+   /* choose the size you want */
+   height: 20px;
+   /* makes all icons equal */
+   object-fit: contain;
+   /* keeps original proportions */
+}
+
+.footer-social .icon {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+}
+
+.footer-menu {
+   text-align: center;
+   display: flex;
+   justify-content: center;
+   gap: 40px;
+}
+
+.footer-menu a {
+   text-decoration: none;
+   font-size: 18px;
+   color: #2F2F2F;
+   font-weight: 500;
+}
+
+.footer-menu a.active {
+   color: #272727;
+   font-weight: 700;
+}
+
+.contact-btn {
+   height: 42px;
+   width: 138px;
+   padding: 8px 22px;
+   border: 0px solid #111;
+   cursor: pointer;
+   font-size: 18px;
+   font-family: "BricolageGrotesque";
+   font-weight: 700;
+   color: #2F2F2F;
+   /* variable weight */
+
+}
+
+
+/* ============================
+   RESPONSIVE
+============================ */
+@media (max-width: 768px) {
+
+   .footer-nav {
+      grid-template-columns: 1fr;
+      row-gap: 18px;
+      text-align: center;
+   }
+
+   .footer-nav>* {
+      justify-self: center;
+   }
+
+   .footer-social {
+      justify-content: center;
+      width: 100%;
+      gap: 14px;
+      flex-wrap: wrap;
+   }
+
+   .footer-menu {
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+   }
+
+   .contact-btn {
+      width: 100%;
+   }
+
+   .footer-nav-container {
+      width: 95%;
+   }
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Responsive Horizontal RAG Gauge</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+        }
+
+        /* RESPONSIVE WRAPPER */
+        #gauge-wrapper {
+            width: 100%;
+            max-width: 820px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        #gauge-bar {
+            display: flex;
+            height: 44px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.06);
+            width: 100%; /* responsive */
+        }
+
+        .seg {
+            height: 100%;
+        }
+
+        /* ▼ downward needle above bar */
+        #needle {
+            position: absolute;
+            top: -22px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 18px solid #000;
+            pointer-events: none;
+            z-index: 5;
+            transform: translateX(-50%); /* CENTER needle */
+        }
+
+        /* VALUE LABEL ABOVE NEEDLE */
+        #needle-value {
+            position: absolute;
+            top: -55px;
+            font-size: clamp(14px, 2vw, 20px);
+            font-weight: bold;
+            transform: translateX(-50%);
+            color: #000;
+            pointer-events: none;
+            z-index: 6;
+            white-space: nowrap;
+        }
+
+        .tick {
+            position: absolute;
+            width: 2px;
+            height: 14px;
+            background: #333;
+            top: 44px;
+            z-index: 3;
+            transform: translateX(-50%);
+        }
+
+        .tick-label {
+            position: absolute;
+            top: 60px;
+            transform: translateX(-50%);
+            font-size: clamp(10px, 1.5vw, 12px);
+            color: #222;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="gauge-wrapper" aria-label="RAG gauge" role="img">
+        <div id="gauge-bar"></div>
+
+        <!-- VALUE ABOVE NEEDLE -->
+        <div id="needle-value"></div>
+
+        <!-- NEEDLE -->
+        <div id="needle"></div>
+    </div>
+
+    <script>
+        // ====================== CONFIG ============================
+        const MIN_VALUE = 20;
+        const MAX_VALUE = 40;
+        const CURRENT_VALUE = 25;
+
+        const RANGE = MAX_VALUE - MIN_VALUE;
+        const DISPLAY_PAD_FACTOR = 0.2;
+        const AMBER_PERCENT = 0.20;
+
+        const DISPLAY_MIN = MIN_VALUE - DISPLAY_PAD_FACTOR * RANGE;
+        const DISPLAY_MAX = MAX_VALUE + DISPLAY_PAD_FACTOR * RANGE;
+
+        const AMBER_BAND = RANGE * AMBER_PERCENT;
+
+        // ====================== DOM ELEMENTS =======================
+        const bar = document.getElementById('gauge-bar');
+        const wrapper = document.getElementById('gauge-wrapper');
+        const needle = document.getElementById('needle');
+        const needleValue = document.getElementById('needle-value');
+
+        // ====================== ZONES ==============================
+        const zones = [
+            { from: DISPLAY_MIN, to: MIN_VALUE, color: '#e60000' },
+            { from: MIN_VALUE, to: MIN_VALUE + AMBER_BAND, color: '#ffb000' },
+            { from: MIN_VALUE + AMBER_BAND, to: MAX_VALUE - AMBER_BAND, color: '#118a00' },
+            { from: MAX_VALUE - AMBER_BAND, to: MAX_VALUE, color: '#ffb000' },
+            { from: MAX_VALUE, to: DISPLAY_MAX, color: '#e60000' }
+        ];
+
+        const DISPLAY_SPAN = DISPLAY_MAX - DISPLAY_MIN;
+
+        // ====================== RENDER ZONES ========================
+        function renderZones() {
+            bar.innerHTML = '';
+
+            zones.forEach(zone => {
+                const widthPct = Math.max(0, ((zone.to - zone.from) / DISPLAY_SPAN) * 100);
+                const segment = document.createElement('div');
+                segment.className = 'seg';
+                segment.style.width = `${widthPct}%`;
+                segment.style.backgroundColor = zone.color;
+                bar.appendChild(segment);
+            });
+        }
+
+        renderZones();
+
+        // ====================== NEEDLE + VALUE ======================
+        function placeNeedle(val) {
+            const clampedValue = Math.min(DISPLAY_MAX, Math.max(DISPLAY_MIN, val));
+            const frac = (clampedValue - DISPLAY_MIN) / DISPLAY_SPAN;
+            const leftPx = frac * wrapper.clientWidth;
+
+            // CENTER BOTH ELEMENTS
+            needle.style.left = `${leftPx}px`;
+            needleValue.style.left = `${leftPx}px`;
+            needleValue.innerText = val;
+        }
+
+        placeNeedle(CURRENT_VALUE);
+
+        // ====================== TICKS ===============================
+        function renderTicks() {
+            document.querySelectorAll('.tick, .tick-label').forEach(el => el.remove());
+
+            const tickValues = [
+                DISPLAY_MIN,
+                MIN_VALUE,
+                MIN_VALUE + AMBER_BAND,
+                (MIN_VALUE + MAX_VALUE) / 2,
+                MAX_VALUE - AMBER_BAND,
+                MAX_VALUE,
+                DISPLAY_MAX
+            ];
+
+            tickValues.forEach(tv => {
+                const frac = (tv - DISPLAY_MIN) / DISPLAY_SPAN;
+                const leftPct = frac * 100;
+
+                const tick = document.createElement('div');
+                tick.className = 'tick';
+                tick.style.left = `${leftPct}%`;
+                wrapper.appendChild(tick);
+
+                const label = document.createElement('div');
+                label.className = 'tick-label';
+                label.style.left = `${leftPct}%`;
+                label.innerText = Number.isInteger(tv) ? tv : tv.toFixed(1);
+                wrapper.appendChild(label);
+            });
+        }
+
+        renderTicks();
+
+        // ====================== RESIZE ==============================
+        window.addEventListener('resize', () => {
+            renderZones();
+            renderTicks();
+            placeNeedle(CURRENT_VALUE);
+        });
+    </script>
+</body>
+
+</html>
